@@ -6,6 +6,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.0-beta.76] — 2026-11-30
+
+### ⚠️ Behaviour changes
+
+- **The SDK now downloads the venue's features by itself when sync leaves
+  them incomplete.** After a sync pass that had to start again from scratch
+  (the server no longer kept the changes since the last pass), after the
+  local store was recreated, or when a synced feature has no usable geometry,
+  an app that used the route network in this run (`loadRouteNetwork()`,
+  `loadCachedRouteNetwork()` or `refreshRouteNetwork()`) gets the whole
+  feature collection downloaded once, in the background, while the SDK runs.
+  It installs the route network and emits `.features` on `venueDataChanges()`
+  when the features changed. Until now the stored features stayed partial,
+  and were not reported, until the app called `loadRouteNetwork()` again.
+  There is never more than one such download at a time: `loadRouteNetwork()`
+  and `refreshRouteNetwork()` wait for the one under way instead of starting
+  another. It never runs on a schedule. A failed download is tried again on
+  the next `loadRouteNetwork()` or sync pass. Nothing is downloaded after
+  `stop()` or once the token is refused, and `start()` never waits for it.
+- **`loadCachedRouteNetwork()` now completes a partial venue in the
+  background.** When the stored features are not the venue's whole
+  collection (for example after such a resync in an earlier run whose
+  download never finished), it still installs them at once, and the SDK now
+  downloads the whole collection in the background: at once while it runs,
+  otherwise after its next sync pass. With no feature stored nothing changes:
+  it returns `0`, and `loadRouteNetwork()` downloads.
+
+### Added
+
+- **`ProximiioConfiguration.revalidatesFeatures`** (default `true`). With
+  `true`, `loadRouteNetwork()` on a phone that holds all of the venue's
+  features asks the server whether they changed, as before. With `false` it
+  asks nothing and installs the stored features, and feature edits reach the
+  phone only through sync. The property's documentation says what that means
+  for an edit that never reaches sync.
+- **`Proximiio.refreshRouteNetwork()`** downloads the venue's whole feature
+  collection again, whether or not the phone holds all of it, and installs
+  it. For support and recovery, not for a timer.
+
+### Changed
+
+- **The check `loadRouteNetwork()` makes on a stored venue now takes one
+  request** where the server answers with all of the venue's features at
+  once (before: one request per 100 features). A venue the server does not
+  answer at once is checked as before. A full download also asks for all
+  features at once first, and downloads them in parts when the answer does
+  not hold them all. Nothing changes for an app.
+- **A sync pass that writes features exactly as they are stored no longer
+  makes the next `loadRouteNetwork()` download every feature.** Only a change
+  to a stored feature does.
+
 ## [6.0.0-beta.75] — 2026-11-22
 
 ### ⚠️ Behaviour changes
