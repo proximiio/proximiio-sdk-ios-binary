@@ -6,6 +6,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.0-beta.77] — 2026-12-02
+
+### Added
+
+- **`ProximiioConfiguration.geofenceCircleExitTolerance`** (`Double`, default
+  `0.2`) and **`ProximiioConfiguration.geofencePolygonExitToleranceMeters`**
+  (`Double`, default `2`): how far past its edge an entered geofence still
+  counts as inside. A circle counts as left once the position is farther than
+  `radius * (1 + geofenceCircleExitTolerance)` from its centre, a polygon once
+  the position is outside it by more than `geofencePolygonExitToleranceMeters`.
+  The defaults are the band the SDK has always used, so nothing changes for an
+  app that does not set them. `0` removes the band: a circle counts as left
+  just past its radius, a polygon at the first position outside it.
+  `geofenceExitDelay` still applies on top, and entering is unchanged. A value
+  that is not finite or is negative counts as the default, not as `0`.
+  Privacy zones keep the current band whatever these say, so a visitor never
+  leaves a privacy zone sooner. Read once when the facade is created. They are
+  properties, not initializer parameters: set them on the configuration before
+  creating the facade. The diagnostics configuration summary reports both, as
+  applied. **An app whose geofences are small and close together** (for
+  example artwork polygons a few metres across, less than 2 m apart) should
+  set both to `0`: with the band, a visitor who moves on to the next geofence
+  can stay inside the previous one and its exit comes late or never.
+
 ## [6.0.0-beta.76] — 2026-11-30
 
 ### ⚠️ Behaviour changes

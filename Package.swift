@@ -76,8 +76,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "ProximiioBinary",
-            url: "https://github.com/proximiio/proximiio-sdk-ios-binary/releases/download/6.0.0-beta.76/ProximiioBinary.xcframework.zip",
-            checksum: "f6be4389560b761f6ddb1d40a59874d96c58263f7e3dc32ab4930a65755063ea"
+            url: "https://github.com/proximiio/proximiio-sdk-ios-binary/releases/download/6.0.0-beta.77/ProximiioBinary.xcframework.zip",
+            checksum: "419a396a0253a9782ba893d8ee7c4e8aa34e27f99e9e3ebd73faddf9708189de"
         ),
         .target(
             name: "Proximiio",
